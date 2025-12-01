@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeynep</title>
+<style>
+    * {
+        box-sizing: border-box;
+        padding: 0;
+        margin: 0;
+    }
+
+    body {
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Poppins", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at top, #ff9acb 0, #ff3b7b 35%, #1b0024 100%);
+        color: #fff;
+        user-select: none;
+        position: relative;
+    }
+
+    /* Uçuşan arka plan kalpleri */
+    .floating-heart {
+        position: absolute;
+        font-size: 18px;
+        opacity: 0.18;
+        animation: floatUp 12s linear infinite;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+        10% { opacity: 0.25; }
+        100% { transform: translateY(-10vh) translateX(20px); opacity: 0; }
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+        width: min(420px, 92vw);
+        padding: 28px 22px 30px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+        text-align: center;
+    }
+
+    .tagline {
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        opacity: 0.75;
+        margin-bottom: 10px;
+    }
+
+    .main-heart-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 6px 0 16px;
+        position: relative;
+    }
+
+    .glow-circle {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffebf5 0, #ff5f9e 40%, transparent 70%);
+        filter: blur(2px);
+        position: absolute;
+        z-index: -1;
+        opacity: 0.9;
+        transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+
+    .heart-btn {
+        position: relative;
+        font-size: 90px;
+        cursor: pointer;
+        animation: softPulse 1.4s infinite ease-in-out;
+        transition: transform 0.2s ease;
+        text-shadow: 0 0 18px rgba(255, 255, 255, 0.4);
+    }
+
+    @keyframes softPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.07); }
+        100% { transform: scale(1); }
+    }
+
+    .heart-btn:active {
+        transform: scale(1.15);
+    }
+
+    .heart-btn.clicked {
+        animation: clickedPulse 0.5s ease-out;
+    }
+
+    @keyframes clickedPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1.05); }
+    }
+
+    .glow-circle.active {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+
+    #name {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        margin-top: 4px;
+        min-height: 40px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    #subtext {
+        margin-top: 8px;
+        font-size: 13px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* Muhabbet kuşu */
+    .bird-wrapper {
+        margin-top: 16px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .bird-wrapper.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .bird {
+        position: relative;
+        width: 70px;
+        height: 70px;
+    }
+
+    .bird-body {
+        position: absolute;
+        width: 40px;
+        height: 50px;
+        background: linear-gradient(180deg, #7fd1ff, #2f74ff);
+        border-radius: 20px 20px 24px 24px;
+        left: 15px;
+        top: 18px;
+    }
+
+    .bird-head {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(180deg, #b4e4ff, #7fd1ff);
+        border-radius: 50%;
+        left: 17px;
+        top: 0;
+        box-shadow: 0 0 10px rgba(0,0,0,0.25);
+    }
+
+    .bird-eye {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: #111;
+        border-radius: 50%;
+        top: 13px;
+        left: 22px;
+    }
+
+    .bird-eye::after {
+        content: "";
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: #fff;
+        border-radius: 50%;
+        top: 1px;
+        left: 3px;
+    }
+
+    .bird-beak {
+        position: absolute;
+        width: 10px;
+        height: 8px;
+        background: #ffda7b;
+        border-radius: 0 40px 40px 0;
+        top: 18px;
+        left: 32px;
+    }
+
+    .bird-wing {
+        position: absolute;
+        width: 20px;
+        height: 28px;
+        background: linear-gradient(180deg, #5fa8ff, #2458c7);
+        border-radius: 50%;
+        left: 22px;
+        top: 26px;
+    }
+
+    .bird-tail {
+        position: absolute;
+        width: 8px;
+        height: 26px;
+        background: #2458c7;
+        border-radius: 20px;
+        left: 10px;
+        top: 32px;
+        transform: rotate(-8deg);
+    }
+
+    .bird-perch {
+        position: absolute;
+        width: 44px;
+        height: 4px;
+        background: rgba(0,0,0,0.4);
+        border-radius: 999px;
+        bottom: 2px;
+        left: 13px;
+    }
+
+    .hint {
+        margin-top: 18px;
+        font-size: 11px;
+        opacity: 0.7;
+    }
+
+    .footer {
+        margin-top: 16px;
+        font-size: 10px;
+        opacity: 0.6;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    /* Patlama efekti */
+    .burst {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.9);
+        pointer-events: none;
+        animation: burstAnim 0.8s ease-out forwards;
+    }
+
+    @keyframes burstAnim {
+        from { transform: scale(1); opacity: 1; }
+        to { transform: scale(7); opacity: 0; }
+    }
+
+    /* Zeynep yağmuru */
+    .zeynep-splash {
+        position: absolute;
+        font-size: 14px;
+        opacity: 0;
+        color: rgba(255,255,255,0.9);
+        animation: zeynepFade 2.5s ease-out forwards;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    @keyframes zeynepFade {
+        0% { transform: scale(0.7); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: scale(1.2) translateY(-10px); opacity: 0; }
+    }
+
+    /* Mektup overlay */
+    .letter-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+        z-index: 5;
+        padding: 16px;
+    }
+
+    .letter-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .letter-box {
+        max-width: 430px;
+        width: 100%;
+        background: rgba(18, 4, 28, 0.92);
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.18);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        padding: 20px 22px 18px;
+        position: relative;
+        color: #ffeef8;
+        backdrop-filter: blur(20px);
+    }
+
+    .letter-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .letter-body {
+        font-size: 13px;
+        line-height: 1.55;
+        text-align: left;
+        margin-bottom: 14px;
+    }
+
+    .letter-sign {
+        font-size: 12px;
+        text-align: right;
+        opacity: 0.85;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        font-size: 18px;
+        cursor: pointer;
+        opacity: 0.75;
+    }
+
+    .close-btn:hover {
+        opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 22px 18px 24px;
+            border-radius: 20px;
+        }
+        .heart-btn {
+            font-size: 80px;
+        }
+        .glow-circle {
+            width: 140px;
+            height: 140px;
+        }
+        #name {
+            font-size: 28px;
+        }
+        .letter-box {
+            padding: 18px 16px 16px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- Arka plan kalpleri -->
+<span class="floating-heart" style="left: 10%; animation-delay: 0s;">❤️</span>
+<span class="floating-heart" style="left: 25%; animation-delay: 3s; font-size: 22px;">🤍</span>
+<span class="floating-heart" style="left: 50%; animation-delay: 1.5s;">💗</span>
+<span class="floating-heart" style="left: 75%; animation-delay: 4.5s; font-size: 20px;">💕</span>
+<span class="floating-heart" style="left: 90%; animation-delay: 2.2s;">❤️</span>
+
+<div class="container">
+    <div class="tagline">for someone special</div>
+
+    <div class="main-heart-wrapper">
+        <div class="glow-circle" id="glow"></div>
+        <div class="heart-btn" id="heart">❤️</div>
+    </div>
+
+    <div id="name"></div>
+    <div id="subtext"></div>
+
+    <!-- Muhabbet kuşu -->
+    <div class="bird-wrapper" id="birdWrapper">
+        <div class="bird">
+            <div class="bird-tail"></div>
+            <div class="bird-body"></div>
+            <div class="bird-head"></div>
+            <div class="bird-eye"></div>
+            <div class="bird-beak"></div>
+            <div class="bird-wing"></div>
+            <div class="bird-perch"></div>
+        </div>
+    </div>
+
+    <div class="hint">kalbe dokun 💫</div>
+    <div class="footer">made by musti</div>
+</div>
+
+<!-- Mektup overlay -->
+<div class="letter-overlay" id="letterOverlay">
+    <div class="letter-box">
+        <div class="close-btn" id="closeLetter">✕</div>
+        <div class="letter-title">Sevgili Zeynep 💌</div>
+        <div class="letter-body">
+            sana anahtar yapamadim belki ama kendi dilimde seni seviyorum demenin yolunu böyle buldum.
+            her ikimiz de bazen birbirimizi kırsak da,
+            seni cok sevdiğimni bilmeni istiyorum zeynebimmm.
+            <br><br>
+            Seninle konuşmak, şaka yapmak, dertleşmek, kavga etmek bile benim için gerçekten çok güzel.
+            İyi ki varsın, iyi ki o partiye gitmişiz ve tanışmışız ( sen ne kadar pişman olsan da)
+            <br><br>
+            Kısacası, <b>seni çok seviyorum rizeliiiimm</b>. 🩷
+        </div>
+        <div class="letter-sign">
+            – musti
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let typedOnce = false;
+
+    const heart = document.getElementById("heart");
+    const nameDiv = document.getElementById("name");
+    const subtext = document.getElementById("subtext");
+    const glow = document.getElementById("glow");
+    const letterOverlay = document.getElementById("letterOverlay");
+    const closeLetter = document.getElementById("closeLetter");
+    const birdWrapper = document.getElementById("birdWrapper");
+
+    heart.addEventListener("click", (e) => {
+        heart.classList.remove("clicked");
+        void heart.offsetWidth; // animasyonu reset
+        heart.classList.add("clicked");
+        glow.classList.add("active");
+        createBurst(heart);
+
+        if (!typedOnce) {
+            typeWriter("ZEYNEP", nameDiv);
+            showSubtext("Bu sayfa sadece senin için açıldı. ✨", subtext);
+            createZeynepRain();
+            openLetter();
+            birdWrapper.classList.add("show");
+            typedOnce = true;
+        } else {
+            createZeynepRain();
+        }
+    });
+
+    function createBurst(element) {
+        const rect = element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const burst = document.createElement("div");
+        burst.classList.add("burst");
+        burst.style.left = (centerX - 5) + "px";
+        burst.style.top = (centerY - 5) + "px";
+        document.body.appendChild(burst);
+
+        setTimeout(() => burst.remove(), 900);
+    }
+
+    function typeWriter(text, target) {
+        let i = 0;
+        target.style.opacity = 1;
+        target.innerHTML = "";
+
+        const interval = setInterval(() => {
+            target.innerHTML += text[i];
+            i++;
+            if (i === text.length) clearInterval(interval);
+        }, 120);
+    }
+
+    function showSubtext(text, target) {
+        target.style.opacity = 0;
+        target.style.transform = "translateY(8px)";
+        setTimeout(() => {
+            target.innerHTML = text;
+            target.style.opacity = 1;
+            target.style.transform = "translateY(0)";
+        }, 200);
+    }
+
+    function createZeynepRain() {
+        const count = 35;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        for (let i = 0; i < count; i++) {
+            const span = document.createElement("span");
+            span.classList.add("zeynep-splash");
+            span.textContent = "Zeynep";
+            const x = Math.random() * vw;
+            const y = Math.random() * vh;
+            span.style.left = x + "px";
+            span.style.top = y + "px";
+            span.style.fontSize = (12 + Math.random() * 10) + "px";
+            span.style.animationDelay = (Math.random() * 0.6) + "s";
+            document.body.appendChild(span);
+
+            setTimeout(() => span.remove(), 2600);
+        }
+    }
+
+    function openLetter() {
+        letterOverlay.classList.add("show");
+    }
+
+    closeLetter.addEventListener("click", () => {
+        letterOverlay.classList.remove("show");
+    });
+
+    letterOverlay.addEventListener("click", (e) => {
+        if (e.target === letterOverlay) {
+            letterOverlay.classList.remove("show");
+        }
+    });
+});
+</script>
+
+</body>
+</html>
